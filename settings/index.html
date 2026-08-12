@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="../favicon.ico" />
+<title>Chill-Hub | Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@160..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../index.css">
+<script src="/lazy-background.js" defer></script>
+<script src="/settings.js" defer></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --text: #fff; --text-dim: #e5e9f0; --accent: #8b5cf6; }
+body {
+  font-family: 'Readex Pro', sans-serif;
+  margin: 0; min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+}
+.page-wrap {
+  flex: 1; width: 100%; max-width: 720px;
+  padding: 60px 20px 100px; display: flex; flex-direction: column; gap: 20px;
+}
+.page-title {
+  font-size: 2rem; font-weight: 600; color: var(--text);
+  text-align: center; margin-bottom: 10px;
+}
+.card {
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(180,200,255,0.15);
+  border-radius: 20px; padding: 24px 28px;
+  transition: border-color .2s;
+}
+.card:hover { border-color: rgba(180,200,255,0.3); }
+.card h2 {
+  font-size: 1.15rem; font-weight: 500; color: var(--text);
+  display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+}
+.card h2 ion-icon { font-size: 1.3rem; color: var(--accent); }
+.card p, .card label { color: var(--text-dim); font-size: .9rem; line-height: 1.5; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.btn {
+  padding: 9px 20px; border-radius: 10px; border: 1px solid rgba(180,200,255,0.2);
+  background: rgba(255,255,255,0.08); color: var(--text);
+  font-family: inherit; font-size: .85rem; cursor: pointer;
+  transition: background .15s, border-color .15s; display: inline-flex; align-items: center; gap: 7px;
+}
+.btn:hover { background: rgba(139,92,246,0.2); border-color: var(--accent); }
+.btn-primary { background: var(--accent); border-color: var(--accent); }
+.btn-primary:hover { background: #7c3aed; }
+.btn-sm { padding: 6px 14px; font-size: .8rem; }
+.btn-success { background: #22c55e; border-color: #22c55e; color: #fff; }
+.btn-success:hover { background: #16a34a; }
+.input-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.input-row input {
+  flex: 1; min-width: 180px; padding: 9px 14px; border-radius: 10px;
+  border: 1px solid rgba(180,200,255,0.2);
+  background: rgba(255,255,255,0.06); color: var(--text);
+  font-family: inherit; font-size: .85rem; outline: none;
+  transition: border-color .2s;
+}
+.input-row input:focus { border-color: var(--accent); }
+.input-row input::placeholder { color: rgba(255,255,255,0.3); }
+.status-msg { font-size: .8rem; margin-top: 8px; min-height: 1.2em; color: #22c55e; }
+.key-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 14px; border-radius: 8px;
+  background: rgba(255,255,255,0.08); color: var(--text);
+  font-family: monospace; font-size: .9rem; border: 1px solid rgba(180,200,255,0.2);
+  min-width: 50px; justify-content: center;
+}
+.key-badge.listening {
+  background: rgba(239,68,68,0.2); border-color: #ef4444;
+  animation: pulse 1s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
+
+.bottom-bar{
+position:fixed;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+background:rgba(20, 26, 58, 0.52);
+backdrop-filter:blur(15px);
+-webkit-backdrop-filter:blur(15px);
+border-radius:30px;
+padding:12px 30px;
+display:flex;
+gap:35px;
+align-items:center;
+box-shadow:0 0 25px rgba(92, 122, 255, 0.28);
+z-index:9999;
+}
+.bottom-bar button{
+all:unset; display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.bottom-bar ion-icon {
+  font-size: 1.4rem; color: rgba(255,255,255,0.8);
+  transition: color .2s, transform .2s;
+}
+.bottom-bar button:hover ion-icon { color: #fff; transform: scale(1.2); }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <div class="page-title">Settings - WIP some things dont work</div>
+
+  <!-- Cloaking -->
+  <div class="card">
+    <h2><ion-icon name="eye-outline"></ion-icon> Cloaking</h2>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="openBlank()">
+        <ion-icon name="open-outline"></ion-icon> Open About:Blank
+      </button>
+    </div>
+    <div class="divider" style="margin:18px 0;height:1px;background:rgba(255,255,255,0.08)"></div>
+    <div class="btn-row">
+      <button class="btn btn-sm" onclick="cloak('Google Classroom','https://ssl.gstatic.com/classroom/ic_product_classroom_32.png')"><ion-icon name="school-outline"></ion-icon> Classroom</button>
+      <button class="btn btn-sm" onclick="cloak('Google Docs','https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico')"><ion-icon name="document-text-outline"></ion-icon> Docs</button>
+      <button class="btn btn-sm" onclick="cloak('Khan Academy','https://cdn.kastatic.org/images/khan-favicon-32x32.png')"><ion-icon name="calculator-outline"></ion-icon> Khan Academy</button>
+      <button class="btn btn-sm" onclick="cloak('Google Drive','https://ssl.gstatic.com/images/branding/product/2x/drive_2020q4_32dp.png')"><ion-icon name="cloud-outline"></ion-icon> Drive</button>
+      <button class="btn btn-sm" onclick="cloak('Canvas','https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-32x32-0f8e965f79.png')"><ion-icon name="easel-outline"></ion-icon> Canvas</button>
+      <button class="btn btn-sm" onclick="resetCloak()"><ion-icon name="refresh-outline"></ion-icon> Reset</button>
+    </div>
+    <div class="input-row">
+      <input id="customTitle" type="text" placeholder="Custom tab title" />
+      <input id="customIcon" type="text" placeholder="Custom icon URL (32x32)" />
+      <button class="btn btn-sm" onclick="applyCustomCloak()">Apply</button>
+    </div>
+    <div id="cloakStatus" class="status-msg"></div>
+  </div>
+
+  <!-- Panic -->
+  <div class="card">
+    <h2><ion-icon name="shield-outline"></ion-icon> Panic Button</h2>
+    <div class="input-row">
+      <input id="panicUrl" type="text" placeholder="https://classroom.google.com" />
+      <button class="btn btn-sm" onclick="savePanic()">Save URL</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap">
+      <span style="color:var(--text-dim);font-size:.85rem">Panic key:</span>
+      <span id="panicKeyDisplay" class="key-badge">`</span>
+      <button id="setPanicKeyBtn" class="btn btn-sm" onclick="startKeyCapture()">
+        <ion-icon name="key-outline"></ion-icon> Set Key
+      </button>
+    </div>
+    <div id="panicStatus" class="status-msg"></div>
+  </div>
+
+</div>
+
+<div class="bottom-bar">
+<button onclick="location.href='../index.html'"><ion-icon name="home-outline" aria-hidden="true"></ion-icon></button>
+<button onclick="location.href='../games/index.html'"><ion-icon name="game-controller-outline" aria-hidden="true"></ion-icon></button>
+
+<button onclick="location.href='../cloud.html'"><ion-icon name="cloud-outline" aria-hidden="true"></ion-icon></button>
+<button onclick="location.href='../settings/index.html'"><ion-icon name="settings-outline" aria-hidden="true"></ion-icon></button>
+</div>
+
+<script>
+/* ---------- tab cloaking ---------- */
+function cloak(title, icon) {
+  document.title = title;
+  const link = document.querySelector('link[rel*="icon"]') || document.createElement('link');
+  link.rel = 'shortcut icon';
+  link.href = icon;
+  if (!link.parentNode) document.head.appendChild(link);
+  try { localStorage.setItem('ch-tab-title', title); localStorage.setItem('ch-tab-icon', icon); } catch(e) {}
+  statusMsg('cloakStatus', 'Tab cloaked as "' + title + '"');
+}
+
+function resetCloak() {
+  document.title = 'Chill-Hub | Settings';
+  const link = document.querySelector('link[rel*="icon"]');
+  if (link) link.href = '../favicon.ico';
+  try { localStorage.removeItem('ch-tab-title'); localStorage.removeItem('ch-tab-icon'); } catch(e) {}
+  statusMsg('cloakStatus', 'Tab cloaking reset');
+}
+
+function applyCustomCloak() {
+  const title = document.getElementById('customTitle').value.trim();
+  const icon = document.getElementById('customIcon').value.trim();
+  if (!title && !icon) return;
+  cloak(title || document.title, icon || (document.querySelector('link[rel*="icon"]') || {}).href || '../favicon.ico');
+}
+
+/* ---------- about:blank ---------- */
+function openBlank() {
+  const w = window.open('about:blank');
+  if (!w || w.closed) { statusMsg('cloakStatus', 'Popup blocked — allow popups for this site'); return; }
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' +
+    (localStorage.getItem('ch-tab-title') || 'Google Classroom') +
+    '</title><link rel="shortcut icon" href="' +
+    (localStorage.getItem('ch-tab-icon') || 'https://ssl.gstatic.com/classroom/ic_product_classroom_32.png') +
+    '"><style>body{margin:0;height:100vh;overflow:hidden}iframe{width:100%;height:100%;border:none}</style></head><body><iframe src="' +
+    window.location.origin + '/' +
+    '"></iframe></body></html>');
+  w.document.close();
+}
+
+/* ---------- panic ---------- */
+var panicListening = false;
+
+function savePanic() {
+  const url = document.getElementById('panicUrl').value.trim() || 'https://classroom.google.com';
+  try { localStorage.setItem('ch-panic-url', url); } catch(e) {}
+  statusMsg('panicStatus', 'Panic URL saved');
+}
+
+function startKeyCapture() {
+  if (panicListening) return;
+  panicListening = true;
+  const display = document.getElementById('panicKeyDisplay');
+  display.textContent = 'press a key...';
+  display.classList.add('listening');
+  function onKey(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const key = e.key === '`' || e.key === '~' ? '`' :
+                e.key === 'Escape' ? 'Esc' :
+                e.key.length === 1 ? e.key.toUpperCase() :
+                e.key;
+    display.textContent = key;
+    display.classList.remove('listening');
+    panicListening = false;
+    try { localStorage.setItem('ch-panic-key', e.key === '`' ? '`' : e.key); } catch(e) {}
+    statusMsg('panicStatus', 'Panic key set to ' + key);
+    document.removeEventListener('keydown', onKey, true);
+  }
+  document.addEventListener('keydown', onKey, true);
+  setTimeout(function() {
+    if (panicListening) {
+      panicListening = false;
+      display.classList.remove('listening');
+      document.removeEventListener('keydown', onKey, true);
+      const saved = (function() { try { return localStorage.getItem('ch-panic-key'); } catch(e) { return null; } })() || '`';
+      display.textContent = saved === '`' ? '`' : saved === 'Escape' ? 'Esc' : saved.length === 1 ? saved.toUpperCase() : saved;
+    }
+  }, 8000);
+}
+
+document.addEventListener('keydown', function(e) {
+  if (panicListening) return;
+  var panicKey = (function() { try { return localStorage.getItem('ch-panic-key'); } catch(e) { return null; } })() || '`';
+  if (e.key === panicKey || (panicKey === '`' && (e.key === '`' || e.key === '~'))) {
+    const url = (function() { try { return localStorage.getItem('ch-panic-url'); } catch(e) { return null; } })() || 'https://classroom.google.com';
+    window.location.href = url;
+  }
+});
+
+/* ---------- helpers ---------- */
+function statusMsg(id, msg) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = msg; setTimeout(function() { el.textContent = ''; }, 3000); }
+}
+
+/* ---------- load saved ---------- */
+(function() {
+  try {
+    const title = localStorage.getItem('ch-tab-title');
+    const icon = localStorage.getItem('ch-tab-icon');
+    if (title) { document.title = title; }
+    if (icon) {
+      const link = document.querySelector('link[rel*="icon"]') || document.createElement('link');
+      link.rel = 'shortcut icon'; link.href = icon;
+      if (!link.parentNode) document.head.appendChild(link);
+    }
+    const panicUrl = localStorage.getItem('ch-panic-url');
+    if (panicUrl) document.getElementById('panicUrl').value = panicUrl;
+    const panicKey = localStorage.getItem('ch-panic-key');
+    if (panicKey) {
+      document.getElementById('panicKeyDisplay').textContent =
+        panicKey === '`' ? '`' : panicKey === 'Escape' ? 'Esc' : panicKey.length === 1 ? panicKey.toUpperCase() : panicKey;
+    }
+  } catch(e) {}
+})();
+</script>
+
+</body>
+</html>

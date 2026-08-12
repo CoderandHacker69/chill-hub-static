@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chill-Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@160..700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <script src="/scram/scramjet.all.js"></script>
+    <script src="/baremux/index.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Readex Pro', sans-serif;
+            background: #060813;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #f5f7ff;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .iframe-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .gameframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+            display: block;
+            background: #050713;
+        }
+
+        /*
+         * Bottom toolbar — compact by default, auto-hides after 5 s.
+         * Slides down out of view when .hidden is added.
+         */
+        .bottom-bar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 5px;
+            position: fixed;
+            left: 50%;
+            bottom: max(16px, env(safe-area-inset-bottom));
+            transform: translateX(-50%) translateY(0);
+            padding: 5px 7px;
+            border: 1px solid rgba(180, 200, 255, 0.34);
+            border-radius: 999px;
+            background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(91,116,255,.07)), rgba(8,12,30,.52);
+            backdrop-filter: blur(30px) saturate(1.75);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 18px 55px rgba(0,0,0,.46), 0 0 36px rgba(91,124,255,.24);
+            z-index: 20;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .bottom-bar.hidden {
+            transform: translateX(-50%) translateY(calc(100% + 20px));
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .bottom-bar a {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 17px;
+            color: #f7f8ff;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+        }
+
+        .bottom-bar a:hover {
+            color: #ffffff;
+            background: rgba(116, 144, 255, 0.2);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 0 20px rgba(95,130,255,.28);
+        }
+
+        .bottom-bar a.copied {
+            color: #a3be8c;
+        }
+
+        /*
+         * Arrow indicator — visible whenever the bar is hidden,
+         * so the user can always click to bring the bar back.
+         */
+        .bar-arrow {
+            position: fixed;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 19;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1.3rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            cursor: pointer;
+        }
+        .bar-arrow.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .bar-arrow:hover {
+            color: #fff;
+        }
+
+        /*
+         * Loading overlay — full-screen backdrop with spinner + tip.
+         * Shown while the game iframe is loading; hidden via .loaded.
+         */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #060813;
+            transition: opacity 0.5s ease;
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .loading-overlay.loaded {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.08);
+            border-top-color: #4f8cff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-tip {
+            margin-top: 22px;
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 0.9rem;
+            max-width: 340px;
+            text-align: center;
+            font-style: italic;
+        }
+    </style>
+	<script src="/lazy-background.js" defer></script>
+	<script src="/settings.js" defer></script>
+	<script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.js"></script>
+</head>
+
+<body>
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p id="loadingTip" class="loading-tip">Please wait…</p>
+    </div>
+
+    <div class="content">
+        <div class="iframe-container">
+            <iframe id="gameframe" class="gameframe" src="/404.html" allow="autoplay; fullscreen; gamepad; pointer-lock; clipboard-read; clipboard-write" allowfullscreen></iframe>
+
+            <div class="bottom-bar" id="bottomBar">
+                <a href="index.html" aria-label="Back" id="backlink">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <a href="javascript:void(0)" id="fullscreen" aria-label="Fullscreen">
+                    <i class="fas fa-expand"></i>
+                </a>
+                <a href="javascript:void(0)" id="reloadbtn" aria-label="Reload">
+                    <i class="fas fa-sync-alt"></i>
+                </a>
+                <a href="javascript:void(0)" id="copylink" aria-label="Copy link">
+                    <i class="fas fa-link"></i>
+                </a>
+                <a href="javascript:void(0)" id="aboutblank" aria-label="Open in about blank">
+                    <i class="fas fa-external-link-alt"></i>
+                </a>
+            </div>
+            <div class="bar-arrow" id="barArrow">&#9650;</div>
+        </div>
+    </div>
+
+    <script>
+        /*
+         * Token-based game loader.
+         *
+         * Each game gets a unique base64-encoded token in the URL hash:
+         *   frame.html#<base64({url,title})>
+         *
+         * On load the hash is read, the game loads, and the URL is immediately
+         * cleaned via history.replaceState so neither the token nor
+         * "frame.html" are visible in the address bar.
+         *
+         * Fallback chain (most → least secret):
+         *   1. URL hash token (fresh launch)
+         *   2. sessionStorage key "_g" (survives reload in same tab)
+         *   3. localStorage  key "_gl" (survives new tabs)
+         *   4. Old sessionStorage key "chill-hub-game-launch"   (compat)
+         *   5. Old localStorage  key "chill-hub-last-game-launch" (compat)
+         */
+
+        /* ---------- helpers ---------- */
+        function getData(key) {
+            try { return JSON.parse(sessionStorage.getItem(key)); } catch(e) {}
+            return null;
+        }
+        function getDataL(key) {
+            try { return JSON.parse(localStorage.getItem(key)); } catch(e) {}
+            return null;
+        }
+
+        /* ---------- resolve launch ---------- */
+        function readLaunch() {
+            // 1. URL hash (base64-encoded JSON)
+            var hash = window.location.hash.slice(1);
+            if (hash) {
+                try {
+                    var data = JSON.parse(atob(hash));
+                    if (data && typeof data.url === 'string') return data;
+                } catch (_) {}
+            }
+
+            // 2 – 3. Hidden storage keys
+            return getData('_g') || getDataL('_gl') ||
+                   getData('chill-hub-game-launch') || getDataL('chill-hub-last-game-launch');
+        }
+
+        /*
+         * Remove the hash + "frame.html" from the URL bar immediately,
+         * so the user never sees the token or the filename.
+         * Reload goes to /games/ (index.html), which is acceptable.
+         */
+        var launch = readLaunch();
+        var url = launch ? launch.url : '';
+        var frameType = launch && launch.frameType ? String(launch.frameType).toLowerCase() : '';
+
+        /*
+         * Keep a copy of the original frame.html URL (with hash) before we
+         * wipe it, so "about:blank" and "copy link" can still reference the
+         * full launch URL.
+         */
+        var frameUrl = window.location.href;
+        var persistentTitle = launch && launch.title ? launch.title : 'Chill-Hub | Games';
+        var isApps = persistentTitle.indexOf(' | Apps') !== -1;
+        var baseDir = isApps ? '/apps/' : '/games/';
+        document.getElementById('backlink').href = baseDir;
+
+        /*
+         * Wipe the address bar: remove the hash + "frame.html".
+         * Now the user sees /games/ instead of frame.html#<base64>.
+         */
+        history.replaceState(null, '', baseDir);
+        var loadedUrl = '';
+        var useSrcdoc = false;
+        var proxyFrame = null;
+        var iframe = document.getElementById('gameframe');
+        var frameContainer = document.querySelector('.iframe-container');
+
+        document.title = persistentTitle;
+
+        function isUnityLaunch() {
+            return frameType.indexOf('unity') !== -1;
+        }
+
+        function isLocalUrl(rawUrl) {
+            if (!rawUrl) return false;
+            try {
+                return new URL(rawUrl, window.location.origin).origin === window.location.origin;
+            } catch (_) {
+                return rawUrl.charAt(0) === '/';
+            }
+        }
+
+        function setGameFramePermissions(frame) {
+            if (!frame) return;
+            frame.setAttribute('allow', 'autoplay; fullscreen; gamepad; pointer-lock; clipboard-read; clipboard-write');
+            frame.setAttribute('allowfullscreen', '');
+        }
+
+        function loadDirect(rawUrl) {
+            proxyFrame = null;
+            useSrcdoc = false;
+            setGameFramePermissions(iframe);
+            iframe.src = rawUrl;
+            attachLoadHide();
+        }
+
+        async function initGameFrame() {
+            showLoading();
+
+            if (!url) {
+                iframe.src = '/404.html';
+                attachLoadHide();
+                return;
+            }
+
+            loadedUrl = url;
+
+            if (isUnityLaunch() || isLocalUrl(url)) {
+                loadDirect(url);
+                return;
+            }
+
+            if (url.includes('cdn.jsdelivr.net')) {
+                useSrcdoc = true;
+                try {
+                    var response = await fetch(url);
+                    var html = await response.text();
+                    iframe.srcdoc = html;
+                    attachLoadHide();
+                    return;
+                } catch (e) {
+                    useSrcdoc = false;
+                    iframe.src = '/404.html?q=' + encodeURIComponent(url);
+                    attachLoadHide();
+                    return;
+                }
+            }
+
+            if (typeof ScramjetController === 'undefined' || typeof BareMux === 'undefined') {
+                console.warn('Proxy libs not available, using direct iframe');
+                iframe.src = url;
+                attachLoadHide();
+                return;
+            }
+
+            try {
+                var scramjet = new ScramjetController({
+                    files: {
+                        wasm: '/scram/scramjet.wasm.wasm',
+                        all: '/scram/scramjet.all.js',
+                        sync: '/scram/scramjet.sync.js',
+                    },
+                });
+                scramjet.init();
+
+                var connection = new BareMux.BareMuxConnection('/baremux/worker.js');
+                var wispUrl = (location.protocol === 'https:' ? 'wss' : 'ws') + '://' + location.host + '/wisp/';
+                if ((await connection.getTransport()) !== '/libcurl/index.mjs') {
+                    await connection.setTransport('/libcurl/index.mjs', [
+                        { websocket: wispUrl },
+                    ]);
+                }
+
+                proxyFrame = scramjet.createFrame();
+                proxyFrame.frame.id = 'gameframe';
+                proxyFrame.frame.className = 'gameframe';
+                setGameFramePermissions(proxyFrame.frame);
+                frameContainer.replaceChild(proxyFrame.frame, iframe);
+                iframe = proxyFrame.frame;
+                proxyFrame.go(url);
+                /* Monitor proxy for error pages (same-origin frames only) */
+                attachProxyFailsafe(url);
+            } catch (e) {
+                console.warn('Proxy failed, falling back to direct iframe:', e);
+                iframe.src = url;
+                attachLoadHide();
+            }
+        }
+
+        /* ---------------------------------------------------------------- */
+        /*  Loading screen — full overlay while iframe loads                */
+        /* ---------------------------------------------------------------- */
+        var overlayEl = document.getElementById('loadingOverlay');
+        var tipEl = document.getElementById('loadingTip');
+        var tips = [
+            'Please wait… this could take up to 12 seconds',
+            'Loading game assets…',
+            'Warming up the proxy…',
+            'Almost there…',
+            'Shuffling pixels…',
+            'If this takes too long, try reloading',
+            'Negotiating with the server…',
+            'Inflating the binary…',
+            'Still going — hang tight!',
+        ];
+        var tipInterval = null;
+
+        function showLoading() {
+            overlayEl.classList.remove('loaded');
+            tipEl.textContent = tips[0];
+            var idx = 0;
+            if (tipInterval) clearInterval(tipInterval);
+            tipInterval = setInterval(function () {
+                idx = (idx + 1) % tips.length;
+                tipEl.textContent = tips[idx];
+            }, 2500);
+        }
+        function hideLoading() {
+            overlayEl.classList.add('loaded');
+            if (tipInterval) { clearInterval(tipInterval); tipInterval = null; }
+            /* Kick off the auto-hide timer only after loading finishes */
+            startHideTimer();
+        }
+        /* Attach hide to any load event on the game iframe */
+        function attachLoadHide() {
+            var gf = document.getElementById('gameframe');
+            if (gf) {
+                gf.addEventListener('load', hideLoading);
+                gf.addEventListener('error', hideLoading);
+            }
+        }
+
+        /* ---------------------------------------------------------------- */
+        /*  Auto-hide: bar slides away after 5 s, arrow always visible      */
+        /* ---------------------------------------------------------------- */
+        var barEl = document.getElementById('bottomBar');
+        var arrowEl = document.getElementById('barArrow');
+        var hideTimer = null;
+        var pointerLocked = false;
+        var barActive = true;
+
+        /* --- pointer-lock detection --- */
+        document.addEventListener('pointerlockchange', function () {
+            pointerLocked = !!(document.pointerLockElement || document.mozPointerLockElement);
+            if (pointerLocked) {
+                barEl.classList.add('hidden');
+                arrowEl.classList.remove('visible');
+                barActive = false;
+                if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+            } else {
+                barEl.classList.remove('hidden');
+                arrowEl.classList.remove('visible');
+                barActive = true;
+                startHideTimer();
+            }
+        });
+
+        /* --- show/hide timer --- */
+        function startHideTimer() {
+            if (!barActive || pointerLocked) return;
+            if (hideTimer) clearTimeout(hideTimer);
+            hideTimer = setTimeout(function () {
+                if (pointerLocked) return;
+                barEl.classList.add('hidden');
+                barActive = false;
+                /* arrow appears whenever bar is hidden */
+                arrowEl.classList.add('visible');
+            }, 5000);
+        }
+        function showBar() {
+            if (pointerLocked) return;
+            barEl.classList.remove('hidden');
+            arrowEl.classList.remove('visible');
+            barActive = true;
+            startHideTimer();
+        }
+
+        /* --- click arrow → reveal bar --- */
+        arrowEl.addEventListener('click', showBar);
+        barEl.addEventListener('mouseenter', function () {
+            if (hideTimer) clearTimeout(hideTimer);
+        });
+        barEl.addEventListener('mouseleave', function () {
+            if (!pointerLocked && barActive) startHideTimer();
+        });
+
+        /* ---------------------------------------------------------------- */
+        /*  404 failsafe — detect proxy error pages & fall back to direct  */
+        /* ---------------------------------------------------------------- */
+        var FAILSAFE_TIMEOUT = 12000;
+        var loadingSafety = null;
+
+        function fallbackToDirect(url) {
+            if (!url) return;
+            console.warn('Proxy error detected, falling back to direct iframe for:', url);
+            proxyFrame = null;
+            var directFrame = document.createElement('iframe');
+            directFrame.id = 'gameframe';
+            directFrame.className = 'gameframe';
+            setGameFramePermissions(directFrame);
+            directFrame.src = url;
+            frameContainer.replaceChild(directFrame, iframe);
+            iframe = directFrame;
+            attachLoadHide();
+            hideLoading();
+        }
+
+        function attachProxyFailsafe(fallbackUrl) {
+            if (!proxyFrame) return;
+            var guardTimer = setTimeout(function () {
+                if (proxyFrame) fallbackToDirect(fallbackUrl);
+            }, FAILSAFE_TIMEOUT);
+            iframe.addEventListener('load', function onLoad() {
+                clearTimeout(guardTimer);
+                if (!proxyFrame) return;
+                try {
+                    var doc = iframe.contentDocument || iframe.contentWindow.document;
+                    if (doc) {
+                        var t = doc.title || '';
+                        var b = (doc.body && doc.body.innerHTML) || '';
+                        if (/404|not found|page not found|error/i.test(t) ||
+                            /404|not found|page not found/i.test(b.slice(0, 500))) {
+                            fallbackToDirect(fallbackUrl);
+                            return;
+                        }
+                    }
+                } catch (_) {}
+                /* Proxy loaded fine — hide loading */
+                hideLoading();
+            });
+        }
+
+        document.getElementById('fullscreen').addEventListener('click', function () {
+            var activeFrame = document.getElementById('gameframe');
+            (activeFrame.requestFullscreen || activeFrame.mozRequestFullScreen || activeFrame.webkitRequestFullscreen || activeFrame.msRequestFullscreen || function(){}).call(activeFrame);
+        });
+
+        document.getElementById('reloadbtn').addEventListener('click', function () {
+            showLoading();
+            /* Re-attach hide listener since the iframe may have been replaced */
+            setTimeout(attachLoadHide, 100);
+            if (proxyFrame && loadedUrl) {
+                proxyFrame.go(loadedUrl);
+            } else if (useSrcdoc && loadedUrl) {
+                fetch(loadedUrl)
+                    .then(function(r) { return r.text(); })
+                    .then(function(html) { iframe.srcdoc = html; });
+            } else if (loadedUrl) {
+                iframe.src = loadedUrl;
+            } else {
+                iframe.src = iframe.src;
+            }
+        });
+
+        document.getElementById('copylink').addEventListener('click', function () {
+            var copyBtn = this;
+            var originalHTML = copyBtn.innerHTML;
+            if (loadedUrl) {
+                var fullUrl = frameUrl;
+                navigator.clipboard.writeText(fullUrl).then(function () {
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+                    copyBtn.classList.add('copied');
+                    setTimeout(function () { copyBtn.innerHTML = originalHTML; copyBtn.classList.remove('copied'); }, 2000);
+                }).catch(function () {
+                    var ta = document.createElement('textarea');
+                    ta.value = fullUrl;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+                    copyBtn.classList.add('copied');
+                    setTimeout(function () { copyBtn.innerHTML = originalHTML; copyBtn.classList.remove('copied'); }, 2000);
+                });
+            } else {
+                copyBtn.innerHTML = '<i class="fas fa-times"></i>';
+                copyBtn.style.color = '#bf616a';
+                setTimeout(function () { copyBtn.innerHTML = originalHTML; copyBtn.style.color = ''; }, 1500);
+            }
+        });
+
+        /* Show loading screen immediately, safety-hide after 15 s max */
+        showLoading();
+        initGameFrame();
+        setTimeout(hideLoading, 15000);
+
+        document.getElementById('aboutblank').addEventListener('click', function () {
+            var win = window.open();
+            if (!win || win.closed) return;
+            var url = frameUrl;
+            var doc = win.document;
+            var newIframe = doc.createElement('iframe');
+            newIframe.style.width = '100%';
+            newIframe.style.height = '100%';
+            newIframe.style.border = 'none';
+            newIframe.style.position = 'fixed';
+            newIframe.style.top = '0';
+            newIframe.style.left = '0';
+            newIframe.src = url;
+            doc.body.style.margin = '0';
+            doc.body.appendChild(newIframe);
+            doc.title = 'New Tab';
+        });
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW registration failed:', err));
+        }
+    </script>
+</body>
+</html>

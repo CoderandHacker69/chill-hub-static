@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "chill-hub-yea",
+    "production": "chill-hub-yea"
+  },
+  "targets": {},
+  "etags": {}
+}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<link rel="shortcut icon" href="../favicon.ico" />
+<title>Chill-Hub</title>
+<link rel="stylesheet" href="../index.css">
+<style>
+body{
+margin:0;
+height:100vh;
+overflow:hidden;
+font-family:'Segoe UI',sans-serif;
+z-index: 0;
+}
+
+.background{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+z-index:-1;
+}
+
+.bottom-bar{
+position:fixed;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+background:rgba(20, 26, 58, 0.52);
+backdrop-filter:blur(15px);
+border-radius:30px;
+padding:12px 30px;
+display:flex;
+gap:35px;
+align-items:center;
+box-shadow:0 0 25px rgba(92, 122, 255, 0.28);
+z-index:9999;
+}
+
+.bottom-bar button{
+all:unset; 
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+}
+
+.content-area{
+width:100%;
+height:100vh;
+}
+
+.content-area iframe{
+width:100%;
+height:100%;
+border:none;
+}
+</style>
+
+	<script src="/lazy-background.js" defer></script>
+	<script src="/settings.js" defer></script>
+	<script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.js"></script>
+</head>
+<body>
+    <main class="content-area">
+    <iframe src="main.html" title="Content Proxy"></iframe>
+</main>
+
+
+<div class="bottom-bar">
+
+<button onclick="location.href='../index.html'">
+<ion-icon name="home-outline" aria-hidden="true"></ion-icon>
+</button>
+
+<button onclick="location.href='../games/index.html'">
+<ion-icon name="game-controller-outline" aria-hidden="true"></ion-icon>
+</button>
+
+
+
+<button onclick="location.href='../cloud.html'">
+<ion-icon name="cloud-outline" aria-hidden="true"></ion-icon>
+</button>
+
+<button onclick="location.href='../godgames/index.html'">
+<ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+</button>
+
+<button onclick="location.href='../settings/index.html'">
+<ion-icon name="settings-outline" aria-hidden="true"></ion-icon>
+</button>
+
+</div>
+
+</body>
+<script> }; requestAnimationFrame(update);;
+</script>
+</html>

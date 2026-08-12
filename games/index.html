@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chill-Hub | Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@160..700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></noscript>
+<link rel="stylesheet" href="../index.css">
+
+<style>
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --border:         #6f7dff;
+    --text:           #ffffff;
+    --text-dim:       #e5e9f0;
+    --text-muted:     #d8dee9;
+    --accent:         #8b5cf6;
+  }
+
+.bottom-bar{
+position:fixed;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+background:rgba(20, 26, 58, 0.52);
+backdrop-filter:blur(15px);
+border-radius:30px;
+padding:12px 30px;
+display:flex;
+gap:35px;
+align-items:center;
+box-shadow:0 0 25px rgba(92, 122, 255, 0.28);
+z-index:9999;
+}
+
+.bottom-bar button{
+all:unset; 
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+}
+
+  body { background: var(--bg); color: var(--text); font-family: 'Readex Pro', sans-serif; }
+
+  .top-bar, .grid, .section {
+    position: relative;
+    z-index: 1;
+  }
+  .top-bar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 24px;
+    position: sticky; top: 0; z-index: 10;
+    background:
+      linear-gradient(145deg, rgba(255,255,255,.12), rgba(91,116,255,.06)),
+      rgba(8,12,30,.5);
+    backdrop-filter: blur(26px) saturate(1.6);
+    -webkit-backdrop-filter: blur(26px) saturate(1.6);
+    border-bottom: 1px solid rgba(142,166,255,.24);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 12px 40px rgba(0,0,0,.3);
+  }
+  .top-bar h1 { font-size: 18px; font-weight: 700; margin-right: auto; }
+  .top-bar input {
+    padding: 8px 14px; border-radius: 10px; border: 2px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 14px; width: 220px; outline: none;
+  }
+  .top-bar input::placeholder { color: var(--text-muted); }
+  .top-bar input:focus { border-color: var(--accent); }
+
+  #source {
+    padding: 8px 14px; border-radius: 10px; border: 2px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 14px; cursor: pointer; outline: none;
+    font-family: inherit;
+  }
+  #source:focus { border-color: var(--accent); }
+
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 18px;
+    padding: 26px 26px 110px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card {
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid rgba(142,166,255,.32) !important;
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(14,20,45,.72), rgba(7,10,24,.92)),
+      rgba(8,12,28,.76) !important;
+    box-shadow: 0 14px 34px rgba(0,0,0,.28);
+  }
+
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 38%, rgba(3,6,18,.86) 100%);
+    pointer-events: none;
+  }
+
+  .card:hover {
+    border-color: rgba(77,230,255,.7) !important;
+    background:
+      linear-gradient(180deg, rgba(19,28,62,.78), rgba(8,11,30,.95)),
+      rgba(8,12,28,.86);
+    box-shadow: 0 18px 42px rgba(0,0,0,.35), 0 0 28px rgba(91,124,255,.16);
+  }
+
+  .card img {
+    width: 100%;
+    display: block;
+    background: rgba(7,10,24,.7);
+    filter: saturate(.92) contrast(1.04);
+  }
+
+  .card span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: block;
+    padding: 38px 13px 13px;
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fav-btn {
+    position: absolute; top: 8px; right: 8px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(6,10,24,.62); border: 1px solid rgba(255,255,255,.14); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity .15s;
+    z-index: 2; padding: 0;
+  }
+
+  html, body {
+  height: auto;
+  overflow-y: auto;
+}
+  .card:hover .fav-btn { opacity: 1; }
+  .fav-btn.active { opacity: 1; }
+  .fav-btn i { font-size: 14px; color: #eceff4; }
+  .fav-btn.active i { color: #ebcb8b; }
+
+  #count { font-size: 13px; color: var(--text-muted); }
+
+  html { scroll-behavior: auto; }
+  
+  body {
+    position: relative;
+  }
+</style>
+<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" defer></script>
+	<script src="/lazy-background.js" defer></script>
+	<script src="/settings.js" defer></script>
+	<script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.js"></script>
+</head>
+<body>
+
+
+<div class="bottom-bar">
+
+<button onclick="location.href='../index.html'">
+<ion-icon name="home-outline" aria-hidden="true"></ion-icon>
+</button>
+
+<button onclick="location.href='../games/index.html'">
+<ion-icon name="game-controller-outline" aria-hidden="true"></ion-icon>
+</button>
+
+
+
+<button onclick="location.href='../cloud.html'">
+<ion-icon name="cloud-outline" aria-hidden="true"></ion-icon>
+</button>
+
+<button onclick="location.href='../settings/index.html'">
+<ion-icon name="settings-outline" aria-hidden="true"></ion-icon>
+</button>
+
+</div>
+
+<div class="top-bar">
+  <img src="../logo2.png" alt="Chill-Hub Logo" style="height:48px; object-fit:contain;">
+  <h1>Chill-Hub | Games</h1>
+  <span id="count"></span>
+  <input type="text" id="search" placeholder="Search games..." oninput="filterGames()">
+  <select id="source" onchange="load(this.value)">
+    <option value="games.json">All Games</option>
+    <option value="__favorites__">Favorites</option>
+  </select>
+</div>
+
+<div id="grid"></div>
+
+<script>
+  
+  let allGames = [];
+
+  function getFavs() {
+    try { return JSON.parse(localStorage.getItem('fav-games') || '[]'); } catch { return []; }
+  }
+  function setFavs(favs) { localStorage.setItem('fav-games', JSON.stringify(favs)); }
+  function isFav(name) { return getFavs().includes(name); }
+  function toggleFav(name) {
+    let favs = getFavs();
+    if (favs.includes(name)) favs = favs.filter(f => f !== name);
+    else favs.push(name);
+    setFavs(favs);
+  }
+
+  async function load(file) {
+    if (file === '__favorites__') {
+      try {
+        const res = await fetch('games.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const all = Array.isArray(data) ? data : (data.games || []);
+        const favs = getFavs();
+        allGames = all.filter(g => favs.includes(g.name));
+      } catch (e) {
+        allGames = [];
+      }
+      document.getElementById('search').value = '';
+      renderGames(allGames);
+      return;
+    }
+
+    try {
+      const res = await fetch(file);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      allGames = Array.isArray(data) ? data : (data.games || []);
+    } catch (e) {
+      allGames = [];
+      console.error('Failed to load', file, e);
+      document.getElementById('grid').innerHTML =
+        '<p style="padding:24px;color:#bf616a;grid-column:1/-1;">Failed to load <b>' + file + '</b>: ' + e.message + '</p>';
+      document.getElementById('count').textContent = '0 games';
+      return;
+    }
+    document.getElementById('search').value = '';
+    renderGames(allGames);
+  }
+
+  function filterGames() {
+    const q = document.getElementById('search').value.toLowerCase();
+    const filtered = allGames.filter(g => g.name.toLowerCase().includes(q));
+    renderGames(filtered);
+  }
+
+  function starIcon(active) { return `<i class="fa-${active ? 'solid' : 'regular'} fa-star"></i>`; }
+
+  function renderGames(games) {
+    const grid = document.getElementById('grid');
+    document.getElementById('count').textContent = games.length + ' games';
+    grid.innerHTML = games.map(g => {
+      const fav = isFav(g.name);
+      return `<a class="card" href="frame.html" data-url="${encodeURIComponent(g.url)}" data-title="${encodeURIComponent('Chill-Hub | ' + g.name)}" data-frame-type="${encodeURIComponent(g.frameType || '')}">
+        <button class="fav-btn${fav ? ' active' : ''}" data-name="${g.name.replace(/"/g, '&quot;')}" title="Toggle favorite">${starIcon(fav)}</button>
+        <img src="${g.thumbnail}" alt="${g.name}" loading="lazy" onerror="this.style.display='none'">
+        <span>${g.name}</span>
+      </a>`;
+    }).join('');
+  }
+
+  document.getElementById('grid').addEventListener('click', function(e) {
+    const btn = e.target.closest('.fav-btn');
+    if (btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleFav(btn.dataset.name);
+      btn.classList.toggle('active');
+      const nowActive = btn.classList.contains('active');
+      btn.innerHTML = starIcon(nowActive);
+      return;
+    }
+
+    const card = e.target.closest('.card');
+    if (!card) return;
+    e.preventDefault();
+    const launch = {
+      url: decodeURIComponent(card.dataset.url || ''),
+      title: decodeURIComponent(card.dataset.title || 'Chill-Hub | Games'),
+      frameType: decodeURIComponent(card.dataset.frameType || ''),
+      openedAt: Date.now()
+    };
+    // Hidden keys (primary)
+    sessionStorage.setItem('_g', JSON.stringify(launch));
+    localStorage.setItem('_gl', JSON.stringify(launch));
+    // Old keys (compatibility fallback)
+    sessionStorage.setItem('chill-hub-game-launch', JSON.stringify(launch));
+    localStorage.setItem('chill-hub-last-game-launch', JSON.stringify(launch));
+    // URL hash token — base64 of game data so frame.html can read it
+    var token = btoa(JSON.stringify({url: launch.url, title: launch.title, frameType: launch.frameType}));
+    window.location.href = 'frame.html#' + token;
+  });
+
+  const hoverAudio = new Audio('hover.wav');
+  hoverAudio.volume = 0.3;
+  document.getElementById('grid').addEventListener('mouseover', function(e) {
+    const card = e.target.closest('.card');
+    if (card && localStorage.getItem('hover-sound') === 'on') {
+      hoverAudio.currentTime = 0;
+      hoverAudio.play().catch(() => {});
+    }
+  });
+
+  load('games.json');
+
+  // ido lenis after it loads
+  window.addEventListener('DOMContentLoaded', function() {
+    if (typeof Lenis !== 'undefined') {
+      var lenis = new Lenis({ lerp: 0.06, smoothWheel: true }); // the smooth scrolling library from the gta 6 website btw
+      function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+      requestAnimationFrame(raf);
+    }
+  });
+</script>
+</body>
+</html>
